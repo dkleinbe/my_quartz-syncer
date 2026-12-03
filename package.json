@@ -22,7 +22,8 @@
 		"test:e2e:build": "vitest run --config vitest.e2e.config.ts",
 		"typecheck": "tsc --noEmit",
 		"check-formatting": "prettier . --check",
-		"format": "prettier . --write"
+		"format": "prettier . --write",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"devDependencies": {
 		"@types/diff": "^7.0.2",
