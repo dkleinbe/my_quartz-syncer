@@ -1,6 +1,6 @@
 {
-	"id": "quartz-syncer",
-	"name": "Quartz Syncer",
+	"id": "my-quartz-syncer",
+	"name": "My Quartz Syncer",
 	"version": "20.3.4",
 	"minAppVersion": "1.13.0",
 	"description": "Manage and publish your notes to Quartz, the fast, batteries-included static-site generator.",
