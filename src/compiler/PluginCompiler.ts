@@ -1,6 +1,10 @@
 import { TCompilerStep } from "src/compiler/SyncerPageCompiler";
 import { PublishFile } from "src/publishFile/PublishFile";
 import { App } from "obsidian";
+import {
+	ExcludedFolderError,
+	hasExcludedFolders,
+} from "src/publishFile/ExcludedFolders";
 import { escapeInsertedTableWikilinks } from "src/compiler/tableRows";
 import {
 	applyEdits,
@@ -135,6 +139,7 @@ export class PluginCompiler {
 
 			for (const integration of enabledIntegrations) {
 				if (integration.shouldTransformFile?.(file)) {
+					this.assertIntegrationAllowed(integration);
 					compiledText = await integration.transformFile!(
 						file,
 						compiledText,
@@ -258,7 +263,7 @@ export class PluginCompiler {
 						);
 					}),
 				};
-
+				this.assertIntegrationAllowed(integration);
 				matched = true;
 				const result = await integration.compile(patternMatch, context);
 				if (!result.successful) failed = true;
@@ -287,6 +292,14 @@ export class PluginCompiler {
 		// At their own positions: replacing the first occurrence of the match
 		// text hit an identical query written earlier, in a code block.
 		return { text: applyEdits(text, edits), matched, failed };
+	}
+
+	private assertIntegrationAllowed(integration: PluginIntegration): void {
+		if (integration.isVaultDependent && hasExcludedFolders(this.settings)) {
+			throw new ExcludedFolderError(
+				`Cannot compile ${integration.id} queries while excluded folders are configured: query results may contain excluded content. Replace the query with reviewed static content.`,
+			);
+		}
 	}
 
 	getEnabledIntegrations(): PluginIntegration[] {

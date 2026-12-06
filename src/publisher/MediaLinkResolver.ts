@@ -32,7 +32,7 @@ export function flattenLinkedMedia(byFile: Map<string, string[]>): Set<string> {
 			linkedPaths.add(link);
 		}
 	}
-
+	
 	return linkedPaths;
 }
 
