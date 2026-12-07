@@ -192,6 +192,7 @@ export class SyncerPageCompiler {
 	}
 
 	/** Check fresh source, not only Obsidian's potentially stale embed cache. */
+	/* DKL
 	private assertReferencesAllowed(file: PublishFile, text: string): void {
 		if (!hasExcludedFolders(this.settings)) return;
 		let targets: string[];
@@ -225,7 +226,7 @@ export class SyncerPageCompiler {
 		}
 		
 	}
-
+*/
 	/**
 	 * The reference pass alone, as a compiler step: comments removed, media
 	 * embeds pointed at their published files, vault root folder prefixes
