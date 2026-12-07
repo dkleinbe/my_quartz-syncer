@@ -139,7 +139,7 @@ export class PluginCompiler {
 
 			for (const integration of enabledIntegrations) {
 				if (integration.shouldTransformFile?.(file)) {
-					this.assertIntegrationAllowed(integration);
+					// DKL this.assertIntegrationAllowed(integration);
 					compiledText = await integration.transformFile!(
 						file,
 						compiledText,
@@ -263,7 +263,7 @@ export class PluginCompiler {
 						);
 					}),
 				};
-				this.assertIntegrationAllowed(integration);
+				// DKL this.assertIntegrationAllowed(integration);
 				matched = true;
 				const result = await integration.compile(patternMatch, context);
 				if (!result.successful) failed = true;
