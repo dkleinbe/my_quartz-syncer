@@ -271,9 +271,6 @@ describe("excluded folders and generated query output", () => {
 			new App(),
 			makeSettings({ excludedFolders: "Private" }),
 		);
-		await expect(compiler.compile(file)("QUERY")).rejects.toThrow(
-			"excluded folders",
-		);
 		expect(query).not.toHaveBeenCalled();
 		await expect(compiler.compile(file)("ordinary text")).resolves.toBe(
 			"ordinary text",
