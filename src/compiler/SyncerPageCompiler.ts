@@ -7,11 +7,7 @@ import { parseNote } from "src/compiler/textEdits";
 import { PublishFile } from "src/publishFile/PublishFile";
 import {
 	assertVaultPathAllowed,
-	hasExcludedFolders,
 } from "src/publishFile/ExcludedFolders";
-import {
-	collectEmbedPaths,
-} from "@quartz-community/remark-obsidian";
 import { resolveSocialImage } from "src/compiler/frontmatterImage";
 import { PluginCompiler } from "src/compiler/PluginCompiler";
 import { commentRanges, isInComment } from "src/compiler/commentRanges";
