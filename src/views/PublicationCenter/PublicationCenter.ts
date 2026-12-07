@@ -47,7 +47,7 @@ import {
 	describePublishTarget,
 	resolvePublishTarget,
 } from "src/publisher/PublishTargetResolver";
-
+import { isExcludedVaultPath } from "src/publishFile/ExcludedFolders"
 type ProgressState = {
 	current: number;
 	total: number;
@@ -942,16 +942,31 @@ export class PublicationCenter extends Modal {
 			item.setText(path);
 		});
 		this.renderOverviewGroup("Including media", media, (item, path) => {
-			item.setText(path);
-			const sources = this.mediaSources.get(path);
-			if (sources && sources.size > 0) {
-				const sourceText = Array.from(sources).join(", ");
-				item.createSpan({
-					cls: "pub-center-overview-media-source",
-					text: ` (from ${sourceText})`,
-				});
+			if (! isExcludedVaultPath(path, this._plugin.settings))	{
+				item.setText(path);
+				const sources = this.mediaSources.get(path);
+				if (sources && sources.size > 0) {
+					const sourceText = Array.from(sources).join(", ");
+					item.createSpan({
+						cls: "pub-center-overview-media-source",
+						text: ` (from ${sourceText})`,
+					});
+				}
 			}
 		});
+		this.renderOverviewGroup("Excluding media", media, (item, path) => {
+			if (isExcludedVaultPath(path, this._plugin.settings))	{
+				item.setText(path);
+				const sources = this.mediaSources.get(path);
+				if (sources && sources.size > 0) {
+					const sourceText = Array.from(sources).join(", ");
+					item.createSpan({
+						cls: "pub-center-overview-media-source",
+						text: ` (from ${sourceText})`,
+					});
+				}
+			}
+		});		
 		this.renderOverviewGroup("Deleting", deleting, (item, path) => {
 			item.setText(path);
 		});
