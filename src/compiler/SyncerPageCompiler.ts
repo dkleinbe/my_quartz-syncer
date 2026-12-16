@@ -1,7 +1,7 @@
 import { App, MetadataCache, TFile, Vault, getLinkpath } from "obsidian";
 import QuartzSyncerSettings from "src/models/settings";
 import { ASSET_EXTENSIONS } from "src/utils/mediaTypes";
-import { FRONTMATTER_REGEX } from "src/utils/regexes";
+import { FRONTMATTER_REGEX, TRANSCLUDED_SVG_REGEX } from "src/utils/regexes";
 import { compileReferences } from "src/compiler/noteReferences";
 import { parseNote } from "src/compiler/textEdits";
 import { PublishFile } from "src/publishFile/PublishFile";
@@ -17,7 +17,7 @@ import {
 	getPerfMetrics,
 	perfMetricsEnabled,
 } from "src/operability/PerfMetrics";
-
+import { fixSvgForXmlSerializer} from "src/utils/utils"
 /**
  * A cached asset reference. Bytes are read only when publishing.
  */
@@ -72,6 +72,7 @@ export type TCompilerStep = (
  */
 export class SyncerPageCompiler {
 	private app: App;
+	private vault: Vault;
 	private readonly settings: QuartzSyncerSettings;
 	private metadataCache: MetadataCache;
 	private datastore: DataStore;
@@ -84,6 +85,7 @@ export class SyncerPageCompiler {
 		datastore: DataStore,
 	) {
 		this.app = app;
+		this.vault = _vault;
 		this.settings = settings;
 		this.metadataCache = metadataCache;
 		this.datastore = datastore;
@@ -163,10 +165,152 @@ export class SyncerPageCompiler {
 					result.successfulVaultDependentExecutions;
 				return result.text;
 			};
+		/**
+		 * Creates SVG
+		 * It looks for SVG transclusions in the text and replaces them with the content of the linked SVG files.
+		 * It supports both transcluded SVGs in the form of ![blob.svg] and ![blob.svg|size] and transcluded SVGs in the form of [blob.svg|size].
+		 *
+		 * @param file - The file to compile the SVGs for.
+		 * @returns A function that takes the text to compile and returns the compiled text.
+		 */
+		const createSvgEmbeds: TCompilerStep = (file) => async (text) => {
+			function setPanZoom(svgText: string) {
+				const parser = new DOMParser();
+				const svgDoc = parser.parseFromString(svgText, "image/svg+xml");
+				const svgElement = svgDoc.getElementsByTagName("svg")[0];
+				const svgClass = svgElement?.getAttribute("class");
+				svgElement?.setAttribute("class", svgClass + " panzoom");
 
+				fixSvgForXmlSerializer(svgElement!);
+				const svgSerializer = new XMLSerializer();
+
+				return svgSerializer.serializeToString(svgDoc);
+			}
+
+			function setWidth(svgText: string, size: string): string {
+				const parser = new DOMParser();
+				const svgDoc = parser.parseFromString(svgText, "image/svg+xml");
+				const svgElement = svgDoc.getElementsByTagName("svg")[0];
+
+				// set max-width attribute to size to enable resizing
+				svgElement?.setAttribute(
+					"style",
+					"max-width: " + size + "px; height: auto;",
+				);
+				svgElement?.removeAttribute("width");
+				// remove height attribute to keep aspect ratio
+				svgElement?.removeAttribute("height");
+
+				fixSvgForXmlSerializer(svgElement!);
+				const svgSerializer = new XMLSerializer();
+
+				return svgSerializer.serializeToString(svgDoc);
+			}
+
+			function removeSize(svgText: string) {
+				const parser = new DOMParser();
+				const svgDoc = parser.parseFromString(svgText, "image/svg+xml");
+				const svgElement = svgDoc.getElementsByTagName("svg")[0]!;
+				// remove width attribute
+				svgElement.removeAttribute("width");
+				// remove height attribute to keep aspect ratio
+				svgElement.removeAttribute("height");
+
+				fixSvgForXmlSerializer(svgElement);
+				const svgSerializer = new XMLSerializer();
+
+				return svgSerializer.serializeToString(svgDoc);
+			}
+/*
+			if (!this.settings.applySvgEmbeds) {
+				return text;
+			}
+*/
+			const transcludedSvgs = text.match(TRANSCLUDED_SVG_REGEX);
+
+			if (transcludedSvgs) {
+				for (const svg of transcludedSvgs) {
+					try {
+						const [blobName, size] = svg
+							.substring(svg.indexOf("[") + 2, svg.indexOf("]"))
+							.split("|");
+						const blobPath = getLinkpath(blobName!);
+
+						const linkedFile = this.metadataCache.getFirstLinkpathDest(
+							blobPath,
+							file.getPath(),
+						);
+
+						if (!linkedFile) {
+							continue;
+						}
+
+						let svgText = await this.vault.read(linkedFile);
+
+						if (svgText && size == "panzoom") {
+							svgText = setPanZoom(svgText);
+						} else if (svgText && size) {
+							svgText = setWidth(svgText, size);
+						} else {
+							svgText = removeSize(svgText);
+						}
+
+						if (svgText) {
+							//Remove whitespace, as markdown-it will insert a <p> tag otherwise
+							svgText = svgText.replace(/[\t\n\r]/g, "");
+						}
+						text = text.replace(svg, svgText);
+					} catch {
+						continue;
+					}
+				}
+			}
+
+			//!()[blob.svg]
+			const linkedSvgRegex = /!\[(.*?)\]\((.*?)(\.(svg))\)/g;
+			const linkedSvgMatches = text.match(linkedSvgRegex);
+
+			if (linkedSvgMatches) {
+				for (const svg of linkedSvgMatches) {
+					try {
+						const [_blobName, size] = svg
+							.substring(svg.indexOf("[") + 2, svg.indexOf("]"))
+							.split("|");
+						const pathStart = svg.lastIndexOf("(") + 1;
+						const pathEnd = svg.lastIndexOf(")");
+						const blobPath = svg.substring(pathStart, pathEnd);
+
+						if (blobPath.startsWith("http")) {
+							continue;
+						}
+
+						const linkedFile = this.metadataCache.getFirstLinkpathDest(
+							blobPath,
+							file.getPath(),
+						);
+
+						if (!linkedFile) {
+							continue;
+						}
+
+						let svgText = await this.vault.read(linkedFile);
+
+						if (svgText && size) {
+							svgText = setWidth(svgText, size);
+						}
+						text = text.replace(svg, svgText);
+					} catch {
+						continue;
+					}
+				}
+			}
+
+			return text;
+		};
 		// ORDER MATTERS!
 		const COMPILE_STEPS: TCompilerStep[] = [
 			this.convertFrontMatter,
+			createSvgEmbeds,
 			convertIntegrations,
 		];
 
