@@ -160,6 +160,7 @@ export default interface QuartzSyncerSettings {
 	cache: string;
 
 	/** Integration settings */
+	embedSvg: boolean;
 	/**
 	 * Enable Auto Card Link integration.
 	 * This will allow the plugin to use Auto Card Link queries in the published notes.

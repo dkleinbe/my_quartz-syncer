@@ -221,11 +221,11 @@ export class SyncerPageCompiler {
 
 				return svgSerializer.serializeToString(svgDoc);
 			}
-/*
-			if (!this.settings.applySvgEmbeds) {
+
+			if (!this.settings.embedSvg) {
 				return text;
 			}
-*/
+
 			const transcludedSvgs = text.match(TRANSCLUDED_SVG_REGEX);
 
 			if (transcludedSvgs) {

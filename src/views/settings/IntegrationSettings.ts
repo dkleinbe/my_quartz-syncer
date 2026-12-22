@@ -4,6 +4,21 @@ export function integrationSettingDefinitions(): SettingDefinitionItem[] {
 	return [
 		{
 			type: "group",
+			heading: "My stuff",
+			items: [
+				{
+					name: "Enable SVG embeded",
+					desc: "Inline SVG",
+					control: {
+						type: "toggle",
+						key: "embedSvg",
+						defaultValue: false,
+					},
+				},
+			],
+		},		
+		{
+			type: "group",
 			heading: "Core plugins",
 			items: [
 				{
