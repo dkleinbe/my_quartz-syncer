@@ -1,6 +1,6 @@
 {
 	"name": "my-quartz-syncer",
-	"version": "20.3.5",
+	"version": "20.4.0",
 	"type": "module",
 	"main": "main.js",
 	"engines": {
