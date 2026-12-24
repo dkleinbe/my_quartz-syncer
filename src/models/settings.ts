@@ -162,6 +162,10 @@ export default interface QuartzSyncerSettings {
 	/** Integration settings */
 	embedSvg: boolean;
 	/**
+	 * Enable Embed Code File integration.
+	 */
+	useEmbedCodeFile: boolean;
+	/**
 	 * Enable Auto Card Link integration.
 	 * This will allow the plugin to use Auto Card Link queries in the published notes.
 	 *

@@ -90,6 +90,15 @@ export function integrationSettingDefinitions(): SettingDefinitionItem[] {
 						defaultValue: false,
 					},
 				},
+				{
+					name: "Enable Embed Code File integration",
+					desc: "Enable Embed Code File integration.",
+					control: {
+						type: "toggle",
+						key: "useEmbedCodeFile",
+						defaultValue: false,
+					},
+				},				
 			],
 		},
 		{

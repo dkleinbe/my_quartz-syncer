@@ -9,6 +9,7 @@ import { DatacoreIntegration } from "./datacore";
 import { ExcalidrawIntegration } from "./excalidraw";
 import { FantasyStatblocksIntegration } from "./fantasy-statblocks";
 import { AutoCardLinkIntegration } from "./auto-card-link";
+import { EmbedCodeFileIntegration } from "./embed-code-file";
 import { BasesIntegration } from "./bases";
 import { CanvasIntegration } from "./canvas";
 
@@ -18,11 +19,13 @@ export {
 	ExcalidrawIntegration,
 	FantasyStatblocksIntegration,
 	AutoCardLinkIntegration,
+	EmbedCodeFileIntegration,
 	BasesIntegration,
 	CanvasIntegration,
 };
 
 integrationRegistry.register(AutoCardLinkIntegration);
+integrationRegistry.register(EmbedCodeFileIntegration);
 integrationRegistry.register(DataviewIntegration);
 integrationRegistry.register(DatacoreIntegration);
 integrationRegistry.register(ExcalidrawIntegration);

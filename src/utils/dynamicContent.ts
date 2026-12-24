@@ -19,6 +19,7 @@ const ALL_VAULT_DEPENDENT_ENABLED = {
 	useDatacore: true,
 	useFantasyStatblocks: true,
 	useAutoCardLink: true,
+	useEmbedCodeFile: true,
 } as QuartzSyncerSettings;
 
 const FENCED_CODE_BLOCK =

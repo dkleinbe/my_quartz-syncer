@@ -121,6 +121,7 @@ export const DEFAULT_SETTINGS: QuartzSyncerSettings = {
 
 	/** Integration settings */
 	embedSvg: true,
+	useEmbedCodeFile: false,
 	/**
 	 * Enable Auto Card Link integration.
 	 * This will allow the plugin to use Auto Card Link queries in the published notes.
